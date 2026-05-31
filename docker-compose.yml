@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      # Host 5433 avoids conflict with local Windows PostgreSQL on 5432
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: siteledger
+    volumes:
+      - siteledger_pg_data:/var/lib/postgresql/data
+
+volumes:
+  siteledger_pg_data:

@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  name        String
+  totalBudget Float
+  status      ProjectStatus @default(NOT_STARTED)
+  startDate   DateTime?
+  endDate     DateTime?
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  assignments VendorAssignment[]
+}
+
+model Vendor {
+  id          String             @id @default(cuid())
+  name        String
+  phone       String?
+  notes       String?
+  createdAt   DateTime           @default(now())
+  assignments VendorAssignment[]
+}
+
+model VendorAssignment {
+  id            String    @id @default(cuid())
+  projectId     String
+  vendorId      String
+  agreedAmount  Float
+  workTotal     Float     @default(100)
+  workCompleted Float     @default(0)
+  workUnit      String    @default("%")
+  startedOn     DateTime?
+  finishedOn    DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  vendor        Vendor         @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  payments      Payment[]
+  purchaseItems PurchaseItem[]
+
+  @@unique([projectId, vendorId])
+}
+
+model PurchaseItem {
+  id                 String   @id @default(cuid())
+  vendorAssignmentId String
+  name               String
+  quantity           Float    @default(1)
+  unitCost           Float
+  purchasedOn        DateTime @default(now())
+  note               String?
+  createdAt          DateTime @default(now())
+
+  assignment VendorAssignment @relation(fields: [vendorAssignmentId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id                 String   @id @default(cuid())
+  vendorAssignmentId String
+  amount             Float
+  paidOn             DateTime @default(now())
+  note               String?
+  createdAt          DateTime @default(now())
+
+  assignment VendorAssignment @relation(fields: [vendorAssignmentId], references: [id], onDelete: Cascade)
+}
